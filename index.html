@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Math-PY — Complete Grade 1–11 &amp; University Math Platform</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #273449;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px 18px 60px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .brand h1 { font-size: 1.85rem; letter-spacing: -0.02em; background: linear-gradient(90deg, #38bdf8, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .brand p { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+    .gh-btn {
+      text-decoration: none; color: #0b1120; background: linear-gradient(135deg, #38bdf8, #818cf8);
+      padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    .tab-btn {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.95rem;
+      transition: all 0.18s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+    .tab-btn.active { background: #1e293b; color: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,0.25); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: rgba(17, 24, 39, 0.92); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 16px;
+    }
+    .card h2, .card h3 { font-size: 1.12rem; margin-bottom: 10px; color: #f8fafc; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+    input, select {
+      background: #0f172a; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 12px; font-size: 0.95rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    button.action {
+      background: var(--accent); color: #0b1120; border: none; padding: 9px 16px;
+      border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.92rem;
+    }
+    button.action:hover { filter: brightness(1.1); }
+    button.pill {
+      background: #0f172a; color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    }
+    button.pill.active, button.pill:hover { border-color: var(--accent); color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+    .formula-card {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 15px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .formula-card .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: rgba(56,189,248,0.14); color: var(--accent); border: 1px solid rgba(56,189,248,0.3);
+    }
+    .topic-tag { font-size: 0.78rem; color: var(--muted); }
+    .formula-expr {
+      font-family: "Cambria Math", "Consolas", monospace; font-size: 1.08rem;
+      background: #172033; padding: 10px 12px; border-radius: 8px; color: #f8fafc; overflow-x: auto;
+    }
+    .formula-desc { font-size: 0.88rem; color: var(--muted); }
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    .row input { width: 92px; }
+    .row input.wide { flex: 1; min-width: 180px; width: auto; }
+    .output {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-family: Consolas, monospace; font-size: 0.9rem; color: var(--green);
+      min-height: 44px; white-space: pre-wrap;
+    }
+    canvas { width: 100%; max-width: 100%; height: 420px; background: #070d19; border: 1px solid var(--border); border-radius: 12px; display: block; }
+    .stats-bar { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 14px; }
+    .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; min-width: 120px; }
+    .stat-box span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .stat-box strong { font-size: 1.25rem; color: var(--accent); }
+    .quiz-q { font-size: 1.22rem; font-weight: 700; margin: 14px 0; color: #f8fafc; }
+    .feedback { margin-top: 12px; padding: 12px; border-radius: 10px; font-weight: 600; display: none; }
+    .feedback.ok { display: block; background: rgba(52,211,153,0.12); border: 1px solid var(--green); color: var(--green); }
+    .feedback.err { display: block; background: rgba(248,113,113,0.12); border: 1px solid var(--red); color: var(--red); }
+    footer { margin-top: 36px; text-align: center; color: var(--muted); font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Math-PY · Complete Grade 1–11 &amp; University Platform</h1>
+        <p>Formula Encyclopedia, Function &amp; Calculus Grapher, Step-by-Step Solvers, and Interactive Exam Simulator</p>
+      </div>
+      <a class="gh-btn" href="https://github.com/ruziboevmuhammadsulton-gif/Math-PY" target="_blank" rel="noopener">View Python Code on GitHub ↗</a>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="formulas">📚 Grade 1–11 Formula Explorer</button>
+      <button class="tab-btn" data-tab="grapher">📈 Function &amp; Calculus Grapher</button>
+      <button class="tab-btn" data-tab="calculators">🧮 Step-by-Step Calculators</button>
+      <button class="tab-btn" data-tab="quiz">🎯 Grade 1–11 Practice Quiz</button>
+    </nav>
+
+    <!-- TAB 1: FORMULAS -->
+    <section id="tab-formulas" class="tab-panel active">
+      <div class="card">
+        <div class="controls">
+          <input id="formula-search" class="wide" style="flex:1; min-width:230px;" type="text" placeholder="Search formulas (e.g., quadratic, sphere, derivative, log, sin, fraction, matrix)..." />
+          <div id="grade-filters" style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button class="pill active" data-grade="all">All Grades</button>
+            <button class="pill" data-grade="1-4">Grades 1–4</button>
+            <button class="pill" data-grade="5-6">Grades 5–6</button>
+            <button class="pill" data-grade="7-8">Grades 7–8</button>
+            <button class="pill" data-grade="9-10">Grades 9–10</button>
+            <button class="pill" data-grade="11+">Grade 11 &amp; Calc</button>
+          </div>
+        </div>
+        <div id="formula-count" style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;"></div>
+        <div id="formula-grid" class="grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GRAPHER -->
+    <section id="tab-grapher" class="tab-panel">
+      <div class="card">
+        <h2>Interactive 2D Function, Derivative &amp; Definite Integral Plotter</h2>
+        <div class="row">
+          <label for="fn-input" style="font-weight:700;">f(x) =</label>
+          <input id="fn-input" class="wide" value="x^3 - 3*x" />
+          <label>x₀:</label><input id="eval-x" type="number" step="0.5" value="1" />
+          <label>∫ a:</label><input id="int-a" type="number" step="0.5" value="-1" />
+          <label>b:</label><input id="int-b" type="number" step="0.5" value="2" />
+          <button class="action" onclick="drawGraph()">Plot &amp; Compute</button>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="pill" onclick="setPreset('x^2 - 4')">x² − 4</button>
+          <button class="pill" onclick="setPreset('x^3 - 3*x')">x³ − 3x</button>
+          <button class="pill" onclick="setPreset('sin(x)')">sin(x)</button>
+          <button class="pill" onclick="setPreset('cos(x) * exp(-0.15*x^2)')">Damped Wave</button>
+          <button class="pill" onclick="setPreset('1 / (1 + x^2)')">1 / (1 + x²)</button>
+          <label style="margin-left:auto; font-size:0.88rem;"><input type="checkbox" id="show-deriv" checked onchange="drawGraph()" style="width:auto;" /> Show f'(x) (amber)</label>
+          <label style="font-size:0.88rem;"><input type="checkbox" id="show-int" checked onchange="drawGraph()" style="width:auto;" /> Shade ∫[a,b] (green)</label>
+        </div>
+        <canvas id="graph-canvas" width="1100" height="420"></canvas>
+        <div id="graph-output" class="output" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CALCULATORS -->
+    <section id="tab-calculators" class="tab-panel">
+      <div class="calc-grid">
+        <div class="card">
+          <h3>🔢 Number Theory &amp; Primes (Grades 5–6)</h3>
+          <div class="row">
+            <input id="nt-a" type="number" value="360" placeholder="a" />
+            <input id="nt-b" type="number" value="144" placeholder="b" />
+            <button class="action" onclick="calcNT()">Solve</button>
+          </div>
+          <div id="nt-out" class="output">Enter integers a and b.</div>
+        </div>
+
+        <div class="card">
+          <h3>📐 Quadratic Solver ax² + bx + c = 0 (Grades 8–11)</h3>
+          <div class="row">
+            <input id="q-a" type="number" step="any" value="1" placeholder="a" />
+            <input id="q-b" type="number" step="any" value="-5" placeholder="b" />
+            <input id="q-c" type="number" step="any" value="6" placeholder="c" />
+            <button class="action" onclick="calcQuad()">Solve</button>
+          </div>
+          <div id="q-out" class="output">Supports real &amp; complex roots + vertex.</div>
+        </div>
+
+        <div class="card">
+          <h3>🧮 2×2 Linear System &amp; Determinant (Grades 7–11)</h3>
+          <div class="row">
+            <input id="s-a1" type="number" step="any" value="2" />x +
+            <input id="s-b1" type="number" step="any" value="1" />y =
+            <input id="s-c1" type="number" step="any" value="5" />
+          </div>
+          <div class="row">
+            <input id="s-a2" type="number" step="any" value="1" />x +
+            <input id="s-b2" type="number" step="any" value="-1" />y =
+            <input id="s-c2" type="number" step="any" value="1" />
+            <button class="action" onclick="calcSys()">Solve</button>
+          </div>
+          <div id="s-out" class="output">Uses Cramer's rule + determinant.</div>
+        </div>
+
+        <div class="card">
+          <h3>🔺 2D Triangle &amp; 3D Solids (Grades 6–11)</h3>
+          <div class="row">
+            <select id="geo-shape" onchange="calcGeo()">
+              <option value="triangle">Triangle (sides a, b, c)</option>
+              <option value="sphere">Sphere (r)</option>
+              <option value="cylinder">Cylinder (r, h)</option>
+              <option value="cone">Cone (r, h)</option>
+            </select>
+          </div>
+          <div class="row">
+            <input id="g-1" type="number" step="any" value="3" placeholder="a / r" />
+            <input id="g-2" type="number" step="any" value="4" placeholder="b / h" />
+            <input id="g-3" type="number" step="any" value="5" placeholder="c" />
+            <button class="action" onclick="calcGeo()">Compute</button>
+          </div>
+          <div id="g-out" class="output">Area, angles, volume &amp; surface area.</div>
+        </div>
+
+        <div class="card">
+          <h3>🔗 Progressions: AP &amp; GP (Grades 9–10)</h3>
+          <div class="row">
+            <input id="p-a1" type="number" step="any" value="2" placeholder="a₁" />
+            <input id="p-dr" type="number" step="any" value="3" placeholder="d or r" />
+            <input id="p-n" type="number" value="6" placeholder="n" />
+            <button class="action" onclick="calcProg()">Compute</button>
+          </div>
+          <div id="p-out" class="output">Computes both AP and GP aₙ and Sₙ.</div>
+        </div>
+
+        <div class="card">
+          <h3>📊 Statistics &amp; Combinatorics (Grade 11+)</h3>
+          <div class="row">
+            <input id="st-vals" class="wide" value="2, 4, 4, 4, 5, 5, 7, 9" placeholder="Comma-separated data" />
+            <button class="action" onclick="calcStats()">Analyze</button>
+          </div>
+          <div class="row">
+            <label>n:</label><input id="cb-n" type="number" value="8" />
+            <label>k:</label><input id="cb-k" type="number" value="3" />
+            <button class="action" onclick="calcComb()">P &amp; C</button>
+          </div>
+          <div id="st-out" class="output">Mean, median, std dev, P(n,k) &amp; C(n,k).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: QUIZ -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <div class="controls">
+          <label for="quiz-band" style="font-weight:700;">Grade Level:</label>
+          <select id="quiz-band" onchange="nextQuestion()">
+            <option value="all">All Grades (1–11+ Mixed)</option>
+            <option value="1-4">Grades 1–4 (Elementary)</option>
+            <option value="5-6">Grades 5–6 (Pre-Algebra)</option>
+            <option value="7-8">Grades 7–8 (Algebra &amp; Geometry)</option>
+            <option value="9-10">Grades 9–10 (Trig, Logs &amp; Sequences)</option>
+            <option value="11+">Grade 11 &amp; Calculus</option>
+          </select>
+          <button class="action" onclick="nextQuestion()">New Question</button>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat-box"><span>Answered</span><strong id="st-total">0</strong></div>
+          <div class="stat-box"><span>Correct</span><strong id="st-correct" style="color:var(--green);">0</strong></div>
+          <div class="stat-box"><span>Accuracy</span><strong id="st-acc">0%</strong></div>
+          <div class="stat-box"><span>Streak</span><strong id="st-streak" style="color:var(--amber);">0 🔥</strong></div>
+        </div>
+
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="q-grade-badge" class="badge"></span>
+          <span id="q-topic-badge" class="topic-tag"></span>
+        </div>
+        <div id="quiz-prompt" class="quiz-q"></div>
+        <div class="row">
+          <input id="quiz-answer" class="wide" type="number" step="any" placeholder="Type your numeric answer and press Enter..." />
+          <button class="action" onclick="checkQuiz()">Check Answer</button>
+        </div>
+        <div id="quiz-feedback" class="feedback"></div>
+      </div>
+    </section>
+
+    <footer>
+      Built by <strong>Muhammadsulton Ro‘ziboyev</strong> · Mechanical Engineering Student at Turin Polytechnic University in Tashkent (TTPU)
+    </footer>
+  </div>
+
+  <script>
+    // ── Complete Grade 1-11+ Formula Database ────────────────────────────
+    const FORMULAS = [
+      // Grades 1-4
+      { grade: "1-4", topic: "Arithmetic Laws", title: "Distributive Property", expr: "a(b ± c) = ab ± ac", desc: "Multiply a sum or difference term by term. Example: 7×(10+3) = 70+21 = 91." },
+      { grade: "1-4", topic: "Division", title: "Euclidean Division with Remainder", expr: "a = b·q + r   (0 ≤ r < b)", desc: "Dividend = Divisor × Quotient + Remainder. Example: 23 = 5×4 + 3." },
+      { grade: "1-4", topic: "Word Problems", title: "Distance, Speed & Time", expr: "S = v · t,   v = S / t,   t = S / v", desc: "Fundamental motion formula. Opposite directions: v_rel = v₁ + v₂." },
+      { grade: "1-4", topic: "Basic Geometry", title: "Rectangle & Square Area / Perimeter", expr: "P_rect = 2(a + b),  A_rect = a·b | P_sq = 4a,  A_sq = a²", desc: "Perimeter sums all edges; area measures interior unit squares." },
+      { grade: "1-4", topic: "3D Basics", title: "Rectangular Box Volume", expr: "V = a · b · c", desc: "Volume of a cuboid with length a, width b, and height c." },
+
+      // Grades 5-6
+      { grade: "5-6", topic: "Number Theory", title: "GCD & LCM Identity", expr: "GCD(a, b) · LCM(a, b) = |a · b|", desc: "Links greatest common divisor and least common multiple. Example: GCD(12,18)×LCM(12,18) = 6×36 = 216." },
+      { grade: "5-6", topic: "Fractions", title: "Fraction Addition & Division", expr: "a/b ± c/d = (ad ± bc)/(bd) | (a/b) ÷ (c/d) = (ad)/(bc)", desc: "Find common denominator for ±; multiply by reciprocal for division." },
+      { grade: "5-6", topic: "Proportions", title: "Cross-Multiplication Rule", expr: "a/b = c/d  ⇔  a·d = b·c", desc: "Product of extremes equals product of means (b, d ≠ 0)." },
+      { grade: "5-6", topic: "Percentages", title: "Percentage Change & Compound Growth", expr: "Δ% = ((New − Old) / Old) × 100% | A = P(1 + r/100)ⁿ", desc: "Measures relative increase/decrease and multi-period growth." },
+      { grade: "5-6", topic: "Circles", title: "Circle Circumference & Area", expr: "C = 2πr = πd,   A = πr²", desc: "π ≈ 3.14159265. Radius r is half the diameter d." },
+      { grade: "5-6", topic: "3D Geometry", title: "Rectangular Prism Surface Area", expr: "S = 2(ab + bc + ac)", desc: "Sum of all six rectangular faces of a box." },
+
+      // Grades 7-8
+      { grade: "7-8", topic: "Polynomials", title: "Squares of Sum & Difference", expr: "(a ± b)² = a² ± 2ab + b² | a² − b² = (a − b)(a + b)", desc: "Core short-multiplication and factoring identities." },
+      { grade: "7-8", topic: "Polynomials", title: "Sum & Difference of Cubes", expr: "a³ ± b³ = (a ± b)(a² ∓ ab + b²)", desc: "Also: (a ± b)³ = a³ ± 3a²b + 3ab² ± b³." },
+      { grade: "7-8", topic: "Exponents", title: "Laws of Powers & Radicals", expr: "aᵐ·aⁿ = aᵐ⁺ⁿ,  (aᵐ)ⁿ = aᵐⁿ,  a⁻ⁿ = 1/aⁿ,  aᵐ/ⁿ = ⁿ√(aᵐ)", desc: "Valid for a > 0 (and a ≠ 0 for integer powers)." },
+      { grade: "7-8", topic: "Linear Functions", title: "Line Slope, Parallel & Perpendicular", expr: "y = kx + b,  k = (y₂−y₁)/(x₂−x₁) | k₁=k₂ (∥),  k₁·k₂=−1 (⊥)", desc: "Slope k defines rate of change; b is the y-intercept." },
+      { grade: "7-8", topic: "Quadratics", title: "Quadratic Formula & Discriminant", expr: "D = b² − 4ac,   x₁,₂ = (−b ± √D) / (2a)", desc: "D > 0: 2 real roots; D = 0: 1 double root; D < 0: 2 complex conjugate roots." },
+      { grade: "7-8", topic: "Quadratics", title: "Vieta's Formulas & Vertex", expr: "x₁ + x₂ = −b/a,   x₁·x₂ = c/a | x_v = −b/(2a)", desc: "Fast root checks and parabola vertex without computing roots." },
+      { grade: "7-8", topic: "Planimetry", title: "Pythagorean Theorem", expr: "a² + b² = c²", desc: "In any right triangle, sum of squares of legs equals square of hypotenuse." },
+      { grade: "7-8", topic: "Planimetry", title: "Triangle Area Formulas (Heron, r, R)", expr: "A = ½ah = ½ab·sin(γ) = √(s(s−a)(s−b)(s−c)) = r·s = abc/(4R)", desc: "Semiperimeter s = (a+b+c)/2; r = inradius; R = circumradius." },
+      { grade: "7-8", topic: "Planimetry", title: "Quadrilaterals & Polygon Angles", expr: "A_trap = ½(a+b)h | A_rhomb = ½d₁d₂ | Σ∠ = (n−2)·180°", desc: "Trapezoid, rhombus, and interior angle sum of any convex n-gon." },
+
+      // Grades 9-10
+      { grade: "9-10", topic: "Sequences", title: "Arithmetic Progression (AP)", expr: "aₙ = a₁ + (n − 1)d,   Sₙ = n(a₁ + aₙ) / 2", desc: "Constant difference d between consecutive terms." },
+      { grade: "9-10", topic: "Sequences", title: "Geometric Progression (GP)", expr: "bₙ = b₁·qⁿ⁻¹,  Sₙ = b₁(qⁿ−1)/(q−1),  S_∞ = b₁/(1−q) (|q|<1)", desc: "Constant ratio q between terms; converges when |q| < 1." },
+      { grade: "9-10", topic: "Trigonometry", title: "Pythagorean Trig Identities", expr: "sin²α + cos²α = 1 | 1 + tan²α = 1/cos²α | 1 + cot²α = 1/sin²α", desc: "Most used trigonometric identities across exams." },
+      { grade: "9-10", topic: "Trigonometry", title: "Angle Addition & Double Angle", expr: "sin(α±β) = sinα cosβ ± cosα sinβ | sin(2α) = 2sinα cosα | cos(2α) = cos²α − sin²α", desc: "Also cos(α±β) = cosα cosβ ∓ sinα sinβ." },
+      { grade: "9-10", topic: "Trigonometry", title: "Law of Sines & Law of Cosines", expr: "a/sinA = b/sinB = c/sinC = 2R | c² = a² + b² − 2ab·cos(C)", desc: "Solves any oblique (non-right) triangle." },
+      { grade: "9-10", topic: "Logarithms", title: "Logarithm Laws & Change of Base", expr: "logₐ(xy) = logₐx + logₐy | logₐ(xᵏ) = k·logₐx | logₐb = ln(b)/ln(a)", desc: "Defined for a > 0, a ≠ 1, x > 0, y > 0." },
+      { grade: "9-10", topic: "Vectors", title: "Distance, Circle & Dot Product", expr: "d = √((x₂−x₁)²+(y₂−y₁)²) | u·v = uₓvₓ + uᵧvᵧ = |u||v|cosθ", desc: "Vectors are orthogonal iff u·v = 0." },
+      { grade: "9-10", topic: "Stereometry", title: "Cylinder, Cone & Sphere", expr: "V_cyl = πr²h | V_cone = ⅓πr²h | V_sph = ⁴⁄₃πr³,  S_sph = 4πr²", desc: "Slant height of a right cone: l = √(r² + h²)." },
+      { grade: "9-10", topic: "Stereometry", title: "Prism & Pyramid Volumes", expr: "V_prism = S_base · h | V_pyramid = ⅓ · S_base · h", desc: "Applies to both right and oblique prisms/pyramids." },
+
+      // Grade 11 & Calculus
+      { grade: "11+", topic: "Limits", title: "Fundamental Limits", expr: "lim(x→0) sin(x)/x = 1 | lim(x→∞) (1 + 1/x)ˣ = e | lim(x→0) (eˣ−1)/x = 1", desc: "Foundation for L'Hôpital's rule and differential calculus." },
+      { grade: "11+", topic: "Derivatives", title: "Product, Quotient & Chain Rules", expr: "(uv)' = u'v + uv' | (u/v)' = (u'v − uv')/v² | [f(g(x))]' = f'(g(x))·g'(x)", desc: "Differentiation rules for composite and rational functions." },
+      { grade: "11+", topic: "Derivatives", title: "Table of Core Derivatives", expr: "(xⁿ)'=nxⁿ⁻¹,  (eˣ)'=eˣ,  (ln x)'=1/x,  (sin x)'=cos x,  (cos x)'=−sin x", desc: "Tangent line at x₀: y = f(x₀) + f'(x₀)(x − x₀)." },
+      { grade: "11+", topic: "Integrals", title: "Newton–Leibniz & Integration by Parts", expr: "∫ₐᵇ f(x)dx = F(b) − F(a) | ∫ u dv = u·v − ∫ v du", desc: "Definite integral equals signed area under y = f(x) on [a, b]." },
+      { grade: "11+", topic: "Complex Numbers", title: "Euler's Formula & De Moivre", expr: "z = a + bi,  |z| = √(a²+b²) | e^(iθ) = cosθ + i·sinθ | e^(iπ) + 1 = 0", desc: "Connects exponential, trigonometric, and complex analysis." },
+      { grade: "11+", topic: "Combinatorics", title: "Permutations, Combinations & Binomial", expr: "P(n,k) = n!/(n−k)! | C(n,k) = n!/(k!(n−k)!) | (a+b)ⁿ = Σ C(n,k)aⁿ⁻ᵏbᵏ", desc: "Order matters in P(n,k); order does not matter in C(n,k)." },
+      { grade: "11+", topic: "Probability", title: "Bayes' Theorem & Binomial Distribution", expr: "P(A|B) = P(B|A)P(A)/P(B) | P(X=k) = C(n,k) pᵏ (1−p)ⁿ⁻ᵏ", desc: "Core probability and statistical inference formulas." },
+      { grade: "11+", topic: "Linear Algebra", title: "Matrix Determinant & Eigenvalues", expr: "det([[a,b],[c,d]]) = ad − bc | A·A⁻¹ = I | det(A − λI) = 0", desc: "Essential bridge from Grade 11 to engineering linear algebra." }
+    ];
+
+    // ── Tabs ─────────────────────────────────────────────────────────────
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'grapher') drawGraph();
+      });
+    });
+
+    // ── Formula Explorer ─────────────────────────────────────────────────
+    let currentGrade = 'all';
+    function renderFormulas() {
+      const q = document.getElementById('formula-search').value.trim().toLowerCase();
+      const filtered = FORMULAS.filter(f => {
+        const gradeOk = currentGrade === 'all' || f.grade === currentGrade;
+        const textOk = !q || `${f.title} ${f.topic} ${f.expr} ${f.desc} ${f.grade}`.toLowerCase().includes(q);
+        return gradeOk && textOk;
+      });
+      document.getElementById('formula-count').textContent = `Showing ${filtered.length} of ${FORMULAS.length} formula groups (Grades 1–11+)`;
+      document.getElementById('formula-grid').innerHTML = filtered.map(f => `
+        <div class="formula-card">
+          <div class="meta">
+            <span class="badge">Grades ${f.grade}</span>
+            <span class="topic-tag">${f.topic}</span>
+          </div>
+          <strong style="color:#f8fafc;">${f.title}</strong>
+          <div class="formula-expr">${f.expr}</div>
+          <div class="formula-desc">${f.desc}</div>
+        </div>
+      `).join('');
+    }
+    document.getElementById('formula-search').addEventListener('input', renderFormulas);
+    document.querySelectorAll('#grade-filters .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#grade-filters .pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentGrade = btn.dataset.grade;
+        renderFormulas();
+      });
+    });
+    renderFormulas();
+
+    // ── Safe Math Expression Compiler for Grapher ────────────────────────
+    function compileExpr(raw) {
+      const sanitized = raw
+        .replace(/\^/g, '**')
+        .replace(/\b(sin|cos|tan|asin|acos|atan|sqrt|abs|exp|log|ln|pi|e)\b/gi, m => {
+          const k = m.toLowerCase();
+          if (k === 'ln') return 'Math.log';
+          if (k === 'pi') return 'Math.PI';
+          if (k === 'e') return 'Math.E';
+          return 'Math.' + k;
+        });
+      if (/[^0-9xX+\-*/().,\sMathPIEsincoagqrtblexp*]/.test(sanitized.replace(/Math\.\w+/g, ''))) {
+        throw new Error('Unsupported characters in expression.');
+      }
+      const fn = new Function('x', `"use strict"; return (${sanitized});`);
+      fn(1); // smoke test
+      return fn;
+    }
+
+    function simpson(fn, a, b, n = 200) {
+      const h = (b - a) / n;
+      let sum = fn(a) + fn(b);
+      for (let i = 1; i < n; i++) sum += (i % 2 ? 4 : 2) * fn(a + i * h);
+      return (sum * h) / 3;
+    }
+
+    function setPreset(expr) {
+      document.getElementById('fn-input').value = expr;
+      drawGraph();
+    }
+
+    function drawGraph() {
+      const canvas = document.getElementById('graph-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const out = document.getElementById('graph-output');
+      let fn;
+      try {
+        fn = compileExpr(document.getElementById('fn-input').value);
+      } catch (err) {
+        out.style.color = '#f87171';
+        out.textContent = 'Expression Error: ' + err.message;
+        return;
+      }
+
+      const xMin = -6, xMax = 6, yMin = -5, yMax = 5;
+      const toX = x => ((x - xMin) / (xMax - xMin)) * W;
+      const toY = y => H - ((y - yMin) / (yMax - yMin)) * H;
+
+      ctx.clearRect(0, 0, W, H);
+      // Grid
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+      for (let x = Math.ceil(xMin); x <= xMax; x++) {
+        ctx.beginPath(); ctx.moveTo(toX(x), 0); ctx.lineTo(toX(x), H); ctx.stroke();
+      }
+      for (let y = Math.ceil(yMin); y <= yMax; y++) {
+        ctx.beginPath(); ctx.moveTo(0, toY(y)); ctx.lineTo(W, toY(y)); ctx.stroke();
+      }
+      // Axes
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(0, toY(0)); ctx.lineTo(W, toY(0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(toX(0), 0); ctx.lineTo(toX(0), H); ctx.stroke();
+
+      // Integral shading
+      const a = parseFloat(document.getElementById('int-a').value);
+      const b = parseFloat(document.getElementById('int-b').value);
+      if (document.getElementById('show-int').checked && isFinite(a) && isFinite(b) && a !== b) {
+        const lo = Math.min(a, b), hi = Math.max(a, b);
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(toX(lo), toY(0));
+        for (let i = 0; i <= 160; i++) {
+          const x = lo + (hi - lo) * (i / 160);
+          const y = fn(x);
+          if (isFinite(y)) ctx.lineTo(toX(x), toY(Math.max(yMin - 5, Math.min(yMax + 5, y))));
+        }
+        ctx.lineTo(toX(hi), toY(0));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Derivative curve
+      const df = x => (fn(x + 1e-4) - fn(x - 1e-4)) / 2e-4;
+      if (document.getElementById('show-deriv').checked) {
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.8; ctx.beginPath();
+        let started = false;
+        for (let px = 0; px <= W; px += 2) {
+          const x = xMin + (px / W) * (xMax - xMin);
+          const y = df(x);
+          if (isFinite(y) && Math.abs(y) < 30) {
+            if (!started) { ctx.moveTo(px, toY(y)); started = true; } else ctx.lineTo(px, toY(y));
+          } else started = false;
+        }
+        ctx.stroke();
+      }
+
+      // Main curve f(x)
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6; ctx.beginPath();
+      let started = false;
+      for (let px = 0; px <= W; px += 2) {
+        const x = xMin + (px / W) * (xMax - xMin);
+        const y = fn(x);
+        if (isFinite(y) && Math.abs(y) < 30) {
+          if (!started) { ctx.moveTo(px, toY(y)); started = true; } else ctx.lineTo(px, toY(y));
+        } else started = false;
+      }
+      ctx.stroke();
+
+      const x0 = parseFloat(document.getElementById('eval-x').value) || 0;
+      const y0 = fn(x0), d1 = df(x0), d2 = (fn(x0 + 1e-3) - 2 * fn(x0) + fn(x0 - 1e-3)) / 1e-6;
+      const area = simpson(fn, a, b, 240);
+      out.style.color = '#34d399';
+      out.textContent = `At x₀ = ${x0}:  f(${x0}) = ${y0.toFixed(5)}  |  f'(${x0}) = ${d1.toFixed(5)}  |  f''(${x0}) = ${d2.toFixed(4)}\nDefinite Integral (Simpson's Rule):  ∫[${a}, ${b}] f(x) dx ≈ ${area.toFixed(6)}`;
+    }
+
+    // ── Calculators ──────────────────────────────────────────────────────
+    function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a; }
+    function factorize(n) {
+      n = Math.floor(Math.abs(n)); if (n < 2) return [n];
+      const f = []; let d = 2;
+      while (d * d <= n) { while (n % d === 0) { f.push(d); n /= d; } d++; }
+      if (n > 1) f.push(n);
+      return f;
+    }
+    function calcNT() {
+      const a = parseInt(document.getElementById('nt-a').value), b = parseInt(document.getElementById('nt-b').value);
+      const g = gcd(a, b), lcm = g ? Math.abs(a * b) / g : 0;
+      document.getElementById('nt-out').textContent = `GCD(${a}, ${b}) = ${g}  |  LCM(${a}, ${b}) = ${lcm}\nPrime factors of ${a}: ${factorize(a).join(' × ')}\nPrime factors of ${b}: ${factorize(b).join(' × ')}`;
+    }
+    function calcQuad() {
+      const a = +document.getElementById('q-a').value, b = +document.getElementById('q-b').value, c = +document.getElementById('q-c').value;
+      if (a === 0) { document.getElementById('q-out').textContent = b ? `Linear root: x = ${(-c/b).toFixed(4)}` : 'Invalid equation.'; return; }
+      const D = b*b - 4*a*c, xv = -b/(2*a), yv = a*xv*xv + b*xv + c;
+      let roots;
+      if (D > 0) roots = `x₁ = ${((-b - Math.sqrt(D))/(2*a)).toFixed(4)},  x₂ = ${((-b + Math.sqrt(D))/(2*a)).toFixed(4)}`;
+      else if (D === 0) roots = `Double root: x = ${xv.toFixed(4)}`;
+      else roots = `Complex: ${xv.toFixed(4)} ± ${(Math.sqrt(-D)/(2*Math.abs(a))).toFixed(4)}i`;
+      document.getElementById('q-out').textContent = `D = ${D.toFixed(4)} | ${roots}\nVertex: (${xv.toFixed(3)}, ${yv.toFixed(3)}) | Vieta: x₁+x₂ = ${(-b/a).toFixed(3)}, x₁·x₂ = ${(c/a).toFixed(3)}`;
+    }
+    function calcSys() {
+      const a1=+document.getElementById('s-a1').value, b1=+document.getElementById('s-b1').value, c1=+document.getElementById('s-c1').value;
+      const a2=+document.getElementById('s-a2').value, b2=+document.getElementById('s-b2').value, c2=+document.getElementById('s-c2').value;
+      const det = a1*b2 - a2*b1;
+      if (Math.abs(det) < 1e-12) { document.getElementById('s-out').textContent = `det(A) = 0 -> Singular system (no unique solution).`; return; }
+      const x = (c1*b2 - c2*b1)/det, y = (a1*c2 - a2*c1)/det;
+      document.getElementById('s-out').textContent = `det(A) = ${det.toFixed(4)}\nUnique Solution: x = ${x.toFixed(4)},  y = ${y.toFixed(4)}`;
+    }
+    function calcGeo() {
+      const shape = document.getElementById('geo-shape').value;
+      const v1 = +document.getElementById('g-1').value, v2 = +document.getElementById('g-2').value, v3 = +document.getElementById('g-3').value;
+      const out = document.getElementById('g-out');
+      if (shape === 'triangle') {
+        if (v1+v2<=v3 || v1+v3<=v2 || v2+v3<=v1) { out.textContent = 'Invalid triangle sides.'; return; }
+        const s = (v1+v2+v3)/2, area = Math.sqrt(s*(s-v1)*(s-v2)*(s-v3));
+        out.textContent = `Perimeter = ${(2*s).toFixed(3)} | Area (Heron) = ${area.toFixed(4)}\nInradius r = ${(area/s).toFixed(4)} | Circumradius R = ${(v1*v2*v3/(4*area)).toFixed(4)}`;
+      } else if (shape === 'sphere') {
+        out.textContent = `Sphere (r=${v1}):\nSurface Area = ${(4*Math.PI*v1*v1).toFixed(4)} | Volume = ${((4/3)*Math.PI*v1**3).toFixed(4)}`;
+      } else if (shape === 'cylinder') {
+        out.textContent = `Cylinder (r=${v1}, h=${v2}):\nTotal Surface = ${(2*Math.PI*v1*(v1+v2)).toFixed(4)} | Volume = ${(Math.PI*v1*v1*v2).toFixed(4)}`;
+      } else {
+        const l = Math.hypot(v1, v2);
+        out.textContent = `Cone (r=${v1}, h=${v2}):\nSlant l = ${l.toFixed(4)} | Surface = ${(Math.PI*v1*(v1+l)).toFixed(4)} | Volume = ${((1/3)*Math.PI*v1*v1*v2).toFixed(4)}`;
+      }
+    }
+    function calcProg() {
+      const a1=+document.getElementById('p-a1').value, dr=+document.getElementById('p-dr').value, n=parseInt(document.getElementById('p-n').value);
+      const apAn = a1 + (n-1)*dr, apSn = (n/2)*(a1 + apAn);
+      const gpAn = a1 * Math.pow(dr, n-1), gpSn = dr === 1 ? a1*n : a1*(1 - Math.pow(dr, n))/(1 - dr);
+      document.getElementById('p-out').textContent = `AP (d=${dr}): a_${n} = ${apAn.toFixed(3)},  S_${n} = ${apSn.toFixed(3)}\nGP (r=${dr}): b_${n} = ${gpAn.toFixed(3)},  S_${n} = ${gpSn.toFixed(3)}`;
+    }
+    function calcStats() {
+      const nums = document.getElementById('st-vals').value.split(/[,\s]+/).map(Number).filter(x => !isNaN(x)).sort((a,b)=>a-b);
+      if (!nums.length) return;
+      const n = nums.length, mean = nums.reduce((s,v)=>s+v,0)/n;
+      const med = n%2 ? nums[(n-1)/2] : (nums[n/2-1]+nums[n/2])/2;
+      const sdPop = Math.sqrt(nums.reduce((s,v)=>s+(v-mean)**2,0)/n);
+      document.getElementById('st-out').textContent = `n=${n} | Mean=${mean.toFixed(4)} | Median=${med.toFixed(4)} | Pop StdDev=${sdPop.toFixed(4)}`;
+    }
+    function fact(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+    function calcComb() {
+      const n = parseInt(document.getElementById('cb-n').value), k = parseInt(document.getElementById('cb-k').value);
+      if (k < 0 || k > n || n > 170) { document.getElementById('st-out').textContent = 'Require 0 ≤ k ≤ n ≤ 170.'; return; }
+      const P = fact(n)/fact(n-k), C = P/fact(k);
+      document.getElementById('st-out').textContent = `Permutations P(${n},${k}) = ${Math.round(P)} | Combinations C(${n},${k}) = ${Math.round(C)}`;
+    }
+
+    // ── Grade 1-11+ Quiz Engine ──────────────────────────────────────────
+    const rand = (lo, hi) => Math.floor(Math.random() * (hi - lo + 1)) + lo;
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const Q_GEN = {
+      '1-4': [
+        () => { const a=rand(12,45), b=rand(3,9), c=rand(4,12); return { g:'Grades 1–4', t:'Order of Operations', p:`Calculate: ${a} + ${b} × ${c}`, a:a+b*c, e:`Multiply first: ${b}×${c} = ${b*c}, then ${a} + ${b*c} = ${a+b*c}.` }; },
+        () => { const w=rand(4,16), h=rand(3,12); return { g:'Grades 1–4', t:'Rectangle Area', p:`A rectangle is ${w} cm by ${h} cm. What is its area (cm²)?`, a:w*h, e:`Area = ${w} × ${h} = ${w*h} cm².` }; }
+      ],
+      '5-6': [
+        () => { const base=pick([60,80,120,150,200,250,400]), pct=pick([10,15,20,25,30,40]); return { g:'Grades 5–6', t:'Percentages', p:`What is ${pct}% of ${base}?`, a:base*pct/100, e:`${base} × (${pct}/100) = ${base*pct/100}.` }; },
+        () => { const k=pick([4,5,6,8,9,12]), [m,n]=pick([[2,3],[3,5],[2,5],[3,4]]); const a=k*m, b=k*n; return { g:'Grades 5–6', t:'Number Theory (GCD)', p:`Find GCD(${a}, ${b}).`, a:gcd(a,b), e:`Largest common divisor of ${a} and ${b} is ${gcd(a,b)}.` }; }
+      ],
+      '7-8': [
+        () => { const x=rand(-8,12), a=pick([2,3,4,5,6]), b=rand(-14,14), c=a*x+b; return { g:'Grades 7–8', t:'Linear Equations', p:`Solve for x: ${a}x ${b>=0?'+':'−'} ${Math.abs(b)} = ${c}`, a:x, e:`${a}x = ${c-b} => x = ${x}.` }; },
+        () => { const r1=rand(-6,8), r2=rand(-6,8), b=-(r1+r2), c=r1*r2; return { g:'Grades 7–8', t:"Vieta's Formulas", p:`Find the SUM of the roots of x² ${b>=0?'+':'−'} ${Math.abs(b)}x ${c>=0?'+':'−'} ${Math.abs(c)} = 0`, a:r1+r2, e:`x₁ + x₂ = −b/a = ${r1+r2} (roots are ${r1} and ${r2}).` }; },
+        () => { const [a,b,c]=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15]]); return { g:'Grades 7–8', t:'Pythagorean Theorem', p:`Right triangle legs are ${a} and ${b}. Find the hypotenuse.`, a:c, e:`√(${a}² + ${b}²) = √${a*a+b*b} = ${c}.` }; }
+      ],
+      '9-10': [
+        () => { const a1=rand(1,10), d=rand(2,7), n=rand(5,12), an=a1+(n-1)*d; return { g:'Grades 9–10', t:'Arithmetic Progression', p:`AP with a₁ = ${a1}, d = ${d}. Find a_${n}.`, a:an, e:`a_${n} = ${a1} + (${n}−1)×${d} = ${an}.` }; },
+        () => { const base=pick([2,3,5,10]), exp=rand(2,4); return { g:'Grades 9–10', t:'Logarithms', p:`Evaluate log_${base}(${base**exp}).`, a:exp, e:`Since ${base}^${exp} = ${base**exp}, the logarithm is ${exp}.` }; }
+      ],
+      '11+': [
+        () => { const a=rand(1,5), b=rand(-7,7), x0=rand(-3,4), ans=3*a*x0*x0+b; return { g:'Grade 11+', t:'Calculus (Derivative)', p:`If f(x) = ${a}x³ ${b>=0?'+':'−'} ${Math.abs(b)}x + 5, find f'(${x0}).`, a:ans, e:`f'(x) = ${3*a}x² ${b>=0?'+':'−'} ${Math.abs(b)} => f'(${x0}) = ${ans}.` }; },
+        () => { const a=pick([2,4,6]), u=rand(1,5), ans=(a/2)*u*u; return { g:'Grade 11+', t:'Calculus (Integral)', p:`Evaluate ∫ from 0 to ${u} of (${a}x) dx.`, a:ans, e:`Antiderivative is ${a/2}x²; at x=${u} it equals ${ans}.` }; },
+        () => { const a=rand(-5,6), b=rand(-5,6), c=rand(-5,6), d=rand(-5,6); return { g:'Grade 11+', t:'Linear Algebra', p:`Compute det([[${a}, ${b}], [${c}, ${d}]])`, a:a*d-b*c, e:`(${a})(${d}) − (${b})(${c}) = ${a*d-b*c}.` }; }
+      ]
+    };
+
+    let currentQ = null, qTotal = 0, qCorrect = 0, qStreak = 0, answeredCurrent = false;
+    function nextQuestion() {
+      const band = document.getElementById('quiz-band').value;
+      const pool = band === 'all' ? Object.values(Q_GEN).flat() : Q_GEN[band];
+      currentQ = pick(pool)();
+      answeredCurrent = false;
+      document.getElementById('q-grade-badge').textContent = currentQ.g;
+      document.getElementById('q-topic-badge').textContent = currentQ.t;
+      document.getElementById('quiz-prompt').textContent = currentQ.p;
+      const inp = document.getElementById('quiz-answer');
+      inp.value = ''; inp.focus();
+      const fb = document.getElementById('quiz-feedback');
+      fb.className = 'feedback'; fb.textContent = '';
+    }
+    function checkQuiz() {
+      if (!currentQ || answeredCurrent) return;
+      const val = parseFloat(document.getElementById('quiz-answer').value);
+      if (isNaN(val)) return;
+      answeredCurrent = true;
+      qTotal++;
+      const fb = document.getElementById('quiz-feedback');
+      if (Math.abs(val - currentQ.a) < 1e-3) {
+        qCorrect++; qStreak++;
+        fb.className = 'feedback ok';
+        fb.textContent = `✅ Correct! ${currentQ.e}`;
+      } else {
+        qStreak = 0;
+        fb.className = 'feedback err';
+        fb.textContent = `❌ Incorrect. Correct answer: ${currentQ.a}. (${currentQ.e})`;
+      }
+      document.getElementById('st-total').textContent = qTotal;
+      document.getElementById('st-correct').textContent = qCorrect;
+      document.getElementById('st-acc').textContent = Math.round((qCorrect / qTotal) * 100) + '%';
+      document.getElementById('st-streak').textContent = `${qStreak} 🔥`;
+    }
+    document.getElementById('quiz-answer').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { answeredCurrent ? nextQuestion() : checkQuiz(); }
+    });
+    nextQuestion();
+    calcNT(); calcQuad(); calcSys(); calcGeo(); calcProg(); calcStats();
+  </script>
+</body>
+</html>
