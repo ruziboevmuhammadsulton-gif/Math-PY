@@ -1,6 +1,6 @@
-# Math Prep Toolkit
+# Math-PY — Interactive Mathematics Exam Prep Toolkit
 
-An interactive Python mathematics study toolkit and formula reference for exam preparation (Algebra, Quadratic Equations, Linear Systems, Sequences, Geometry, and Trigonometry).
+An interactive Python mathematics study toolkit and formula reference for exam preparation (Algebra, Quadratic Equations, Linear Systems, Sequences, Geometry, and Trigonometry). Zero external dependencies.
 
 ## What's Inside
 
